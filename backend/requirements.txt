@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+cerebras-cloud-sdk
+python-dotenv
+sse-starlette
+pydantic
+python-multipart
