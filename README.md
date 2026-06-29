@@ -1,1 +1,1 @@
-# DebateOS
+# CruxAI
