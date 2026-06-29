@@ -1,24 +1,37 @@
-export type AgentType = "advocate" | "devils_advocate" | "fact_checker" | "synthesizer";
+export type AgentType = "advocate" | "devils_advocate" | "fact_checker" | "synthesizer" | "user_objection";
 
 export type SSEEvent = 
+  | { type: "metadata"; model: string }
   | { type: "turn_start"; agent: AgentType; turn: number }
   | { type: "token"; agent: AgentType; content: string }
   | { type: "turn_end"; agent: AgentType; fullText: string }
   | { type: "thinking"; agent: AgentType; ms: number }
   | { type: "synthesis_start" }
   | { type: "complete" }
+  | { type: "juror_update"; scores: Record<string, number> }
+  | { type: "verdict_summary"; verdict: string; summary: string }
   | { type: "error"; message: string };
 
 export async function submitDebate(
   claim: string,
   imageFile: File | null,
+  useMock: boolean,
   onEvent: (event: SSEEvent) => void,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  history?: string,
+  objection?: string
 ) {
   const formData = new FormData();
   formData.append("claim", claim);
+  formData.append("mock", useMock ? "true" : "false");
   if (imageFile) {
     formData.append("image", imageFile);
+  }
+  if (history) {
+    formData.append("history", history);
+  }
+  if (objection) {
+    formData.append("objection", objection);
   }
 
   try {
@@ -64,7 +77,8 @@ export async function submitDebate(
         }
       }
     }
-  } catch (error: any) {
-    onEvent({ type: "error", message: error.message || "Connection failed" });
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "Connection failed";
+    onEvent({ type: "error", message });
   }
 }

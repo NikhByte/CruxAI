@@ -1,6 +1,6 @@
 const BASE_VOICE = {
-  advocate: { pitch: 1.2, rate: 1.15, volume: 1.0 },
-  devils_advocate: { pitch: 0.85, rate: 1.2, volume: 1.0 },
+  advocate: { pitch: 1.2, rate: 1.12, volume: 1.0 },
+  devils_advocate: { pitch: 0.85, rate: 1.18, volume: 1.0 },
   fact_checker: { pitch: 1.0, rate: 1.05, volume: 0.95 },
   synthesizer: { pitch: 1.05, rate: 1.05, volume: 1.0 }
 };
