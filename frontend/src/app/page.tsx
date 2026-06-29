@@ -404,7 +404,7 @@ export default function Home() {
       <div className="max-w-5xl mx-auto">
         <header className="mb-10 text-center border-b-4 border-double border-[var(--foreground)] pb-6 pt-4">
           <h1 className="text-5xl md:text-7xl font-editorial font-extrabold uppercase tracking-widest text-[var(--foreground)] select-none">
-            {theme === "broadsheet" ? "THE CRUXAI JOURNAL" : "CRUXAI // ARENA TERMINAL"}
+            {theme === "broadsheet" ? "THE CRUXAI JOURNAL" : "CRUXAI"}
           </h1>
           <div className="flex justify-between items-center text-xs uppercase tracking-widest font-mono text-[var(--foreground)]/70 border-t border-[var(--divider-color)] mt-4 pt-2">
             <span>LITIGATION TRANSCRIPT NO. 1048</span>
