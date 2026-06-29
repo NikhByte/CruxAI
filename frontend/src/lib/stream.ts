@@ -12,6 +12,20 @@ export type SSEEvent =
   | { type: "verdict_summary"; verdict: string; summary: string }
   | { type: "error"; message: string };
 
+const getApiUrl = () => {
+  if (process.env.NEXT_PUBLIC_API_URL) {
+    return process.env.NEXT_PUBLIC_API_URL;
+  }
+  if (typeof window !== "undefined") {
+    if (window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1") {
+      return "/_backend";
+    }
+  }
+  return "http://localhost:8000";
+};
+
+const API_BASE = getApiUrl();
+
 export async function submitDebate(
   claim: string,
   imageFile: File | null,
@@ -35,7 +49,7 @@ export async function submitDebate(
   }
 
   try {
-    const response = await fetch("http://localhost:8000/debate", {
+    const response = await fetch(`${API_BASE}/debate`, {
       method: "POST",
       body: formData,
       signal
