@@ -5,3 +5,5 @@ python-dotenv
 sse-starlette
 pydantic
 python-multipart
+pypdf
+httpx
