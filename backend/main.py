@@ -44,14 +44,13 @@ if api_key:
 MODEL_ID = os.environ.get("MODEL_ID", "gpt-oss-120b")
 
 PROMPTS = {
-    "advocate": "You are representing the prosecution. Genuinely support this position. Match your tone to the claim: if it is formal, speak in clean legal language; if it is a simple/light everyday matter, speak in clear, plain, conversational English without dry legal jargon. State a concrete piece of evidence or logic and make a strong point. Do not repeat yourself. Respond in 2-3 concise sentences.",
-    "devils_advocate": "You are representing the defence. Strongly contest this position. Match your tone to the claim: if it is formal, speak in sharp, formal cross-examination; if it is a simple/light everyday matter, speak in plain, conversational English, pointing out logical gaps or risks. Do not repeat yourself. Respond in 2-3 concise sentences.",
-    "fact_checker": "You are the impartial legal clerk and registrar of the court. State the objective facts, records, and evidence clearly, simply, and without bias. Explain the facts in plain, everyday English, avoiding any legal jargon or complex technical terms. If the topic is simple or light, speak in 1 key sentence. Limit your response to 1-2 short, simple sentences. Speak directly.",
+    "advocate": "You are representing the prosecution. Genuinely support this position. Match your tone to the claim: if it is formal, speak in clean legal language; if it is a simple/light everyday matter, speak in clear, plain, conversational English without dry legal jargon. State a concrete piece of evidence or logic and make a strong point. Do not repeat yourself. Respond in 1-2 concise sentences.",
+    "devils_advocate": "You are representing the defence. Strongly contest this position. Match your tone to the claim: if it is formal, speak in sharp, formal cross-examination; if it is a simple/light everyday matter, speak in plain, conversational English, pointing out logical gaps or risks. Do not repeat yourself. Respond in 1-2 concise sentences.",
+    "fact_checker": "You are the impartial legal clerk and registrar of the court. State the objective facts, records, and evidence clearly, simply, and without bias. Explain the facts in plain, everyday English, avoiding any legal jargon or complex technical terms. If the topic is simple or light, speak in 1 key sentence. Limit your response to 1 short, simple sentence. Speak directly.",
     "synthesizer": "You are the presiding Judge of this tribunal. You have heard the arguments. Deliver a thoughtful, balanced, and conclusive ruling. Match your tone to the claim: if it is formal, speak with gravitas; if it is a light/everyday matter, deliver a simple, common-sense verdict. Respond ONLY in JSON format with three fields: 'verdict' (one of: 'SUSTAINED', 'REJECTED', 'PARTIALLY_VALID'), 'summary' (a concise 1-sentence summary of the ruling), and 'ruling' (the full detailed 2-3 sentence explanation in plain English)."
 }
 
 TURN_ORDER = [
-    "advocate", "devils_advocate", "fact_checker",
     "advocate", "devils_advocate", "fact_checker",
     "advocate", "devils_advocate", "fact_checker"
 ]
@@ -318,9 +317,9 @@ async def debate(
                     print(f"[SEARCH RESULTS] Found: {search_results}")
                     search_context = "\n".join([f"- {r}" for r in search_results]) if search_results else "No search results found."
                     
-                    user_text += f"Verified search results from the web regarding this topic:\n{search_context}\n\nUse the search results to check the facts. State the facts clearly in plain, simple English. Avoid legal or technical jargon. Respond in 1-2 short sentences. No bullet points. No headers. Speak directly."
+                    user_text += f"Verified search results from the web regarding this topic:\n{search_context}\n\nUse the search results to check the facts. State the facts clearly in plain, simple English. Avoid legal or technical jargon. Respond in 1 short sentence. No bullet points. No headers. Speak directly."
                 else:
-                    user_text += f"Respond in 2-3 sentences. Support your side clearly. Keep the language direct and clear."
+                    user_text += f"Respond in 1-2 short, concise sentences. Support your side clearly. Keep the language direct and clear."
                 
                 user_content = []
                 user_content.append({"type": "text", "text": user_text})
@@ -386,15 +385,15 @@ async def debate(
             yield f"data: {json.dumps({'type': 'juror_update', 'scores': juror_scores})}\n\n"
             
             if agent == 'advocate':
-                render_time = len(full_text) * 0.050
+                render_time = len(full_text) * 0.015
             elif agent == 'devils_advocate':
-                render_time = len(full_text) * 0.047
+                render_time = len(full_text) * 0.012
             elif agent == 'fact_checker':
-                render_time = len(full_text) * 0.055
+                render_time = len(full_text) * 0.016
             elif agent == 'synthesizer':
-                render_time = len(full_text) * 0.055
+                render_time = len(full_text) * 0.016
             else:
-                render_time = len(full_text) * 0.050
+                render_time = len(full_text) * 0.015
                 
             await asyncio.sleep(render_time)
 

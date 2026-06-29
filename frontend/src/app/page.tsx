@@ -223,7 +223,7 @@ export default function Home() {
         } else if (currentAgent === "fact_checker") {
           setMessages(prev => {
             const factCount = prev.filter(m => m.agent === "fact_checker").length;
-            if (factCount < 3) {
+            if (factCount < 2) {
               setNextActionType("cross_examine_advocate");
             } else {
               setNextActionType("view_verdict");
