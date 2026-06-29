@@ -1,42 +1,209 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+:root, .theme-broadsheet {
+  --background: #F5F0E8; /* Cream paper background */
+  --foreground: #1a1a1a; /* Deep ink text */
+  --color-advocate: #1B2A4A; /* Deep navy */
+  --color-advocate-bg: rgba(27, 42, 74, 0.04);
+  --color-advocate-border: rgba(27, 42, 74, 0.25);
+  --color-devils: #8B1A1A; /* Deep crimson */
+  --color-devils-bg: rgba(139, 26, 26, 0.04);
+  --color-devils-border: rgba(139, 26, 26, 0.25);
+  --color-fact: #D4B896; /* Aged parchment */
+  --color-fact-bg: #D4B896;
+  --color-fact-text: #1a1a1a;
+  --color-fact-border: rgba(26, 26, 26, 0.15);
+  --color-synth: #1a1a1a;
+  --color-synth-bg: #fbf9f5;
+  --color-synth-border: #1a1a1a;
+  
+  --font-display: var(--font-serif), serif;
+  --font-body: var(--font-serif), serif;
+  --border-double: 4px double #1a1a1a;
+  --border-thin: 1px solid rgba(26, 26, 26, 0.2);
+  --divider-color: rgba(26, 26, 26, 0.15);
+  --card-bg: #fbf9f5;
+  --shadow-intensity: rgba(0, 0, 0, 0.03);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+.theme-cybercourt {
+  --background: #050508; /* OLED deep black */
+  --foreground: #f1f5f9; /* Crisp slate white */
+  --color-advocate: #10b981; /* Glowing emerald */
+  --color-advocate-bg: rgba(16, 185, 129, 0.04);
+  --color-advocate-border: rgba(16, 185, 129, 0.2);
+  --color-devils: #ef4444; /* Glowing crimson */
+  --color-devils-bg: rgba(239, 68, 68, 0.04);
+  --color-devils-border: rgba(239, 68, 68, 0.2);
+  --color-fact: #f59e0b; /* Glowing amber */
+  --color-fact-bg: rgba(245, 158, 11, 0.06);
+  --color-fact-text: #f59e0b;
+  --color-fact-border: rgba(245, 158, 11, 0.2);
+  --color-synth: #a855f7; /* Glowing purple */
+  --color-synth-bg: #0b0b14;
+  --color-synth-border: rgba(168, 85, 247, 0.2);
+  
+  --font-display: var(--font-sans), sans-serif;
+  --font-body: var(--font-sans), sans-serif;
+  --border-double: 1px solid rgba(255,255,255,0.08);
+  --border-thin: 1px solid rgba(255,255,255,0.06);
+  --divider-color: rgba(255,255,255,0.08);
+  --card-bg: #09090f;
+  --shadow-intensity: rgba(168, 85, 247, 0.03);
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-body);
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-@theme {
-  --animate-fade-in: fade-in 0.5s ease-out;
-  --animate-slide-up: slide-up 0.5s ease-out;
+.font-editorial {
+  font-family: var(--font-display);
 }
 
-@keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+/* Broadsheet paper texture */
+.paper-texture {
+  transition: all 0.3s ease;
 }
 
-@keyframes slide-up {
-  from { opacity: 0; transform: translateY(20px); }
+.theme-broadsheet .paper-texture {
+  background-color: #F5F0E8;
+  background-image: 
+    radial-gradient(circle at 50% 50%, rgba(26, 26, 26, 0.015) 1px, transparent 1px),
+    radial-gradient(circle at 0 0, rgba(26, 26, 26, 0.008) 1px, transparent 1px);
+  background-size: 24px 24px;
+  box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.03);
+}
+
+.theme-cybercourt .paper-texture {
+  background-color: #08080f;
+  background-image: 
+    radial-gradient(circle at 50% 50%, rgba(139, 92, 246, 0.02) 1px, transparent 1px);
+  background-size: 32px 32px;
+  box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.5);
+}
+
+/* Drop-cap for editorial paragraph start */
+.drop-cap::first-letter {
+  font-size: 3.2rem;
+  float: left;
+  line-height: 0.8;
+  margin-top: 0.15rem;
+  margin-right: 0.5rem;
+  font-family: var(--font-display);
+  font-weight: bold;
+  color: inherit;
+}
+
+.theme-cybercourt .drop-cap::first-letter {
+  font-size: 2.5rem;
+  color: var(--color-advocate);
+  text-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+}
+
+/* Rubber Stamp Styling */
+.verdict-stamp {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  font-weight: 900;
+  letter-spacing: 0.15em;
+  padding: 0.35rem 0.85rem;
+  border: 3px double currentColor;
+  border-radius: 4px;
+  display: inline-block;
+  transform: rotate(-6deg);
+  opacity: 0.85;
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.02);
+}
+
+/* Gavel Animations */
+@keyframes gavel-strike {
+  0% { transform: rotate(-25deg); }
+  25% { transform: rotate(15deg); }
+  45% { transform: rotate(-5deg); }
+  60% { transform: rotate(5deg); }
+  75% { transform: rotate(0deg); }
+  100% { transform: rotate(-25deg); }
+}
+
+.animate-gavel {
+  animation: gavel-strike 0.5s ease-out;
+  transform-origin: 85% 85%;
+}
+
+@keyframes screen-shake {
+  0%, 100% { transform: translate(0, 0); }
+  10%, 30%, 50%, 70%, 90% { transform: translate(-3px, 2px); }
+  20%, 40%, 60%, 80% { transform: translate(3px, -2px); }
+}
+
+.animate-shake {
+  animation: screen-shake 0.4s ease-in-out;
+}
+
+/* Broadsheet Columns */
+.broadsheet-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  position: relative;
+}
+
+@media (min-width: 768px) {
+  .broadsheet-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.broadsheet-divider {
+  width: 1px;
+  background-color: var(--divider-color);
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+}
+
+@keyframes slow-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.animate-slow-pulse {
+  animation: slow-pulse 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Fade In Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.4s ease-out forwards;
+}
+
+@keyframes soundwave {
+  0% { height: 10%; }
+  100% { height: 100%; }
+}
+
+.animate-soundwave {
+  animation: soundwave 0.3s infinite alternate ease-in-out;
+}
+
+/* Film Grain Overlay */
+.film-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.022;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
 }
 
