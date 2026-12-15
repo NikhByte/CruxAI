@@ -1,64 +1,77 @@
 # CruxAI
 
-> **An AI litigation engine where opposing autonomous agents debate, verify, and resolve complex claims in real-time. Built on ultra-fast Cerebras inference, the system features a dynamic tribunal—complete with prosecution, defense, an impartial registrar, and a presiding judge rendering final verdicts.**
+CruxAI takes a claim and has AI agents argue about it. One argues for it, one argues against it, a third looks up facts, and a judge gives a verdict: sustained, rejected or partially valid. The text streams into the page as it's written, and the model runs on Cerebras.
 
-## 🛑 The Problem: The Single-Perspective Echo Chamber
-When users ask standard LLMs about complex, controversial, or multifaceted issues, they typically receive a single, homogenized response. This is problematic because:
-1. **Bias & Hallucination:** A single model can hallucinate facts or lean into inherent biases without any internal pushback.
-2. **Lack of Nuance:** Complex societal, technical, or legal issues rarely have binary "yes or no" answers. They require weighing opposing tradeoffs.
-3. **Passive Consumption:** Users passively consume what the AI outputs, rather than seeing *how* an argument holds up to scrutiny.
+Live: [crux-ai-sandy.vercel.app](https://crux-ai-sandy.vercel.app)
 
-To find the truth in the real world, human systems rely on the **adversarial process** (like a court of law), where ideas are aggressively stress-tested from opposing angles before a conclusion is drawn.
+![A debate in the browser: prosecution, defence and registrar cards fill in, then the final judgment appears](docs/media/debate.gif)
 
-## ⚖️ The Solution: CruxAI
-CruxAI solves this by bringing the legal tribunal to AI. Instead of asking one model for an answer, a user's claim is forced through a high-speed **multi-agent adversarial crucible**:
-* **The Advocate** aggressively prosecutes and builds the case.
-* **The Devil's Advocate** violently stress-tests the logic and attacks vulnerabilities.
-* **The Fact-Checker** acts as an impartial registry, fact-checking both sides with cold data.
-* **The Synthesizer (Judge)** watches the entire bloodbath, weighs the surviving merits, and delivers a highly nuanced, battle-tested verdict.
+*This recording is demo mode, so the arguments are scripted placeholders and the numbers in them mean nothing. It's also sped up. See [Demo mode](#demo-mode).*
 
-Because this requires generating massive amounts of text across four agents, the system relies on the **Cerebras LPU** to execute the debate at ultra-high speeds, streaming the conflict to the user in real-time.
+## How a debate goes
 
----
+1. You type a claim. You can attach an image, a PDF or a text file as an exhibit.
+2. Three agents take turns for two rounds, six turns in all. The Advocate argues for the claim, the Devil's Advocate argues against it, and the Fact-Checker adds facts. Each agent is shown the earlier turns and told what the last speaker just said, so they respond to each other.
+3. The Judge reads the whole transcript and returns a verdict, a one-line summary and a short ruling.
+4. The backend streams every turn to the browser over server-sent events.
 
-## ⚙️ System Architecture
+While it runs, a panel of three jurors (a scholar, a realist and a skeptic) scores how persuasive each argument was, and you can raise an objection mid-debate that the agents have to answer in their next turn.
 
 ```mermaid
-graph TD
-    User(["User"]) -->|"Submits Claim / Topic"| UI["CruxAI Frontend"]
-    UI -->|"POST /debate"| API["FastAPI Backend"]
-    
-    subgraph Engine ["Multi-Agent Crucible Engine"]
-        API -->|"Initializes Transcript"| Orchestrator{"Turn-Based Orchestrator"}
-        
-        Orchestrator -->|"Injects Context & History"| Advocate["Advocate (Prosecution)"]
-        Orchestrator -->|"Injects Context & History"| DevilsAdvocate["Devil's Advocate (Defense)"]
-        Orchestrator -->|"Injects Context & History"| FactChecker["Fact-Checker (Impartial Registry)"]
-        
-        Advocate -->|"Updates Transcript"| Orchestrator
-        DevilsAdvocate -->|"Updates Transcript"| Orchestrator
-        FactChecker -->|"Updates Transcript"| Orchestrator
-    end
-    
-    Orchestrator ===>|"Debate Concludes"| Judge["Synthesizer (Presiding Judge)"]
-    
-    Advocate -.->|"Streams Tokens (Cerebras)"| SSE["Server-Sent Events (SSE)"]
-    DevilsAdvocate -.->|"Streams Tokens (Cerebras)"| SSE
-    FactChecker -.->|"Streams Tokens (Cerebras)"| SSE
-    Judge -.->|"Streams Final Verdict"| SSE
-    
-    SSE ===>|"Real-Time Chunk Delivery"| Client["Client Application"]
-    
-    subgraph Render ["Real-Time UI Rendering"]
-        Client -->|"Calculates tok/sec"| SpeedBadge["Live Telemetry Badge"]
-        Client -->|"Reactive Pacing"| Typewriter["Typewriter Audio Engine"]
-        Client -->|"Displays Ruling"| Broadsheet["Aged-Parchment UI"]
-    end
+flowchart LR
+    C["Claim"] --> R["2 rounds<br/>Advocate, Devil's Advocate, Fact-Checker"]
+    R --> J["Judge"]
+    J --> B["Streamed to the browser"]
+    R -.-> B
 ```
 
-### How the Flow Works:
-1. **Ingestion**: The user submits a controversial claim to the Next.js frontend, which is sent to the FastAPI backend.
-2. **Context Injection**: The backend orchestrator analyzes the previous turns and generates unique "emotional/strategic context" for the next agent (e.g., telling the Advocate, *"The Devil's Advocate just attacked your logic, push back hard"*).
-3. **The Crucible**: The agents iterate through a 3-round turn-order. Because Cerebras is generating tokens instantly, the backend immediately yields these tokens to the frontend via an SSE stream.
-4. **Resolution**: Once the debate rounds finish, the entire transcript is fed to the Judge, who synthesizes the arguments into a final ruling.
-5. **Client Rendering**: The frontend catches the streaming chunks and calculates live speed metrics (tokens per second) while pacing the text out visually in the legal broadsheet UI.
+The Fact-Checker isn't a fact-checking system. It asks the model for a search query, runs one DuckDuckGo search and pastes the top three snippets into its prompt. That's fine for a quick sanity check, but it can be wrong, and the Judge is a language model giving an opinion, not a ruling you can rely on.
+
+## Run it
+
+You need Python 3, Node.js 20 or newer and a [Cerebras API key](https://cloud.cerebras.ai).
+
+Backend:
+
+```bash
+cd backend
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+export CEREBRAS_API_KEY=your-key-here
+uvicorn main:app --port 8000
+```
+
+Frontend, in a second terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:3000. The page talks to `http://localhost:8000` unless you set `NEXT_PUBLIC_API_URL`.
+
+| Variable | Where | Meaning |
+|---|---|---|
+| `CEREBRAS_API_KEY` | backend | Your Cerebras key. Without it the backend runs in demo mode. |
+| `MODEL_ID` | backend | Model to use. Default `gpt-oss-120b`. |
+| `NEXT_PUBLIC_API_URL` | frontend | Backend URL. Default `http://localhost:8000` locally and `/_backend` when deployed. |
+
+The backend also reads a `.env` file. `vercel.json` deploys both parts to Vercel, with the backend under `/_backend`.
+
+## Demo mode
+
+If `CEREBRAS_API_KEY` isn't set, the backend plays scripted lines with your claim filled in, so the UI still works without a key. In this mode:
+
+- The Advocate, Devil's Advocate and Judge are canned text.
+- The Fact-Checker runs a real search and shows what it finds. If the search returns nothing, it falls back to a scripted line that contains made-up statistics, such as a "40% speed boost".
+- The juror scores are random numbers.
+- The tokens-per-second badge measures the typing delay of the scripted text, not a model.
+
+If a request to Cerebras fails during a normal run, that turn quietly falls back to the same scripted text, so if a debate looks canned, check the backend log.
+
+## Limits
+
+- It has no login and no rate limit. Don't put a backend with your key on the public internet.
+- Facts come from one web search per Fact-Checker turn, with nothing checking the sources.
+- Exhibits are read as text (PDFs included) or passed to the model as an image, so a scanned PDF won't work.
